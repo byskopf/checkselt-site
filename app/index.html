@@ -33,7 +33,7 @@
     @keyframes checkselt-visto{0%{stroke-dashoffset:34;opacity:1}40%{stroke-dashoffset:0;opacity:1}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
     @media (prefers-reduced-motion:reduce){#carregando .visto{animation:none;stroke-dashoffset:0}}
   </style>
-  <script src="/app-config.js?v=1.0.31"></script>
+  <script src="/app-config.js?v=1.0.32"></script>
 </head>
 <body>
   <div id="carregando" role="status"><div class="conteudo"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><rect x="8" y="8" width="32" height="32" rx="8" stroke="currentColor" stroke-width="3"/><path class="visto" d="M16 25l6 6 11-13" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div>checkselt.com<br><small id="plano" hidden>Se não abrir, <a id="direto" href="">tente de novo</a>.</small></div></div></div>
@@ -128,6 +128,22 @@
         } catch (e) {}
       }
 
+      /* Simulador de manobras em paisagem (06/12/2026, pedido do CHECK-SELT): o app roda num iframe com sandbox e não pode travar a
+         orientação; quem trava é esta página. ligar: tela cheia e depois paisagem. desligar: volta a retrato e sai da tela cheia.
+         Erros engolidos (iPhone não tem trava; sem o toque do usuário o navegador recusa a tela cheia). */
+      function paisagem(ligar) {
+        try {
+          var raiz = document.documentElement, so = screen.orientation;
+          if (ligar) {
+            var cheia = document.fullscreenElement ? Promise.resolve() : (raiz.requestFullscreen ? raiz.requestFullscreen({ navigationUI: 'hide' }) : Promise.reject());
+            cheia.then(function () { if (so && so.lock) return so.lock('landscape'); }).catch(function () {});
+          } else {
+            var volta = (document.fullscreenElement && so && so.lock) ? so.lock('portrait').catch(function () {}) : Promise.resolve();
+            volta.then(function () { if (document.fullscreenElement && document.exitFullscreen) return document.exitFullscreen(); }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+
       /* O app embutido pede para trocar de módulo (LT ↔ SE), para cuidar dos avisos ou do número no ícone. */
       window.addEventListener('message', function (ev) {
         if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin)) return;
@@ -144,6 +160,7 @@
         } else if (d.tipo === 'checkselt-push-cancelar') { cancelar(ev);
         } else if (d.tipo === 'checkselt-push-id') {
           if (typeof d.id === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(d.id)) guardarId(d.id).catch(function () {});
+        } else if (d.tipo === 'checkselt-paisagem') { paisagem(d.ligar === true);
         } else if (d.tipo === 'checkselt-badge') {
           var n = Number(d.n);
           if (isFinite(n) && n >= 0 && n < 100000) badge(Math.floor(n));
