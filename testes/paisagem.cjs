@@ -55,5 +55,9 @@ function rodar(arquivo, op = {}) {
   r = rodar('app/index.html', { semTelaCheia: true });
   lancou = false; try { r.manda({ tipo: 'checkselt-paisagem', ligar: true }); await espera(); await espera(); } catch (e) { lancou = true; }
   t('navegador sem tela cheia: nada acontece e não quebra', !lancou && r.reg.length === 0);
+  for (const arq of ['app/index.html', 'app-teste/index.html']) {
+    const h = fs.readFileSync(arq, 'utf8');
+    t(arq + ': em tela cheia o quadro vai até as bordas e o fundo é branco', h.includes('html:fullscreen #moldura{top:0;right:0;bottom:0;left:0}') && h.includes('html:fullscreen body{background:#fff}'));
+  }
   process.exit(f ? 1 : 0);
 })();
