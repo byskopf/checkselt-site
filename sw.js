@@ -4,7 +4,7 @@
    abre pela cópia e o app carrega direto do Google, como o ícone antigo sempre fez. Sempre rede primeiro; a cópia só
    entra se a rede falhar ou devolver página de outro endereço (a página de bloqueio do filtro). O /app-teste/ não é
    guardado. */
-importScripts('/app-config.js?v=1.0.33');
+importScripts('/app-config.js?v=1.0.34');
 var VERSAO = (self.CHECKSELT_SITE_CONFIG && self.CHECKSELT_SITE_CONFIG.version) || '0';
 var CACHE = 'checkselt-site-' + VERSAO;
 var BASE = ['/', '/index.html', '/app/', '/app-config.js?v=' + VERSAO, '/manifest.json', '/offline.html', '/favicon.svg'+'?v=20261006',
@@ -70,6 +70,8 @@ self.addEventListener('push', function (e) {
       .then(function (j) { j = j || {}; j.caminho = cfg.caminho; return j; })
       .catch(function () { return { caminho: cfg.caminho }; });
   }).then(function (j) {
+    /* Outro aparelho do mesmo login já mostrou este aviso: não repete (ex.: visto no celular, não volta no computador). */
+    if (j && j.visto === true) return;
     var caminho = (j && /^\/app(-teste)?\/$/.test(j.caminho)) ? j.caminho : '/app/';
     var consulta = (j && typeof j.consulta === 'string' && /^(\?[^#]{0,3000})?$/.test(j.consulta)) ? j.consulta : '';
     var titulo = (j && typeof j.titulo === 'string' && j.titulo) ? j.titulo.slice(0, 80) : 'CHECK-SELT';
