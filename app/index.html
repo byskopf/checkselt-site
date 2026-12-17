@@ -33,19 +33,27 @@
     /* Fica POR CIMA do quadro (que é branco) até o app terminar de carregar. */
     #carregando{position:fixed;inset:0;z-index:1;background:#fff;display:grid;place-items:center;color:#5b6b7b;font:600 15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:16px}
     #carregando a{color:#137a50;display:inline-block;padding:10px 6px}
+    /* Aviso de versão nova do site: fica por cima do app, embaixo, até a pessoa atualizar ou dispensar. */
+    #novaVersao{position:fixed;z-index:2;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:460px;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:12px;background:#0b2239;color:#fff;font:600 14px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 24px rgba(6,21,38,.35)}
+    #novaVersao[hidden]{display:none}
+    #novaVersao span{flex:1}
+    #novaVersao button{min-height:40px;padding:8px 12px;border:0;border-radius:9px;font:inherit;font-weight:800;cursor:pointer}
+    #atualizarAgora{background:#5ce0a8;color:#071c2e}
+    #atualizarDepois{background:transparent;color:#cfe0ec}
     #carregando .conteudo{display:flex;flex-direction:column;align-items:center;gap:14px}
     #carregando svg{width:76px;height:76px;color:#0b2239}
     #carregando .visto{stroke:#137a50;stroke-dasharray:34;stroke-dashoffset:34;animation:checkselt-visto 2s ease-in-out infinite}
     @keyframes checkselt-visto{0%{stroke-dashoffset:34;opacity:1}40%{stroke-dashoffset:0;opacity:1}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
     @media (prefers-reduced-motion:reduce){#carregando .visto{animation:none;stroke-dashoffset:0}}
   </style>
-  <script src="/app-config.js?v=1.0.35"></script>
+  <script src="/app-config.js?v=1.0.36"></script>
 </head>
 <body>
   <div id="carregando" role="status"><div class="conteudo"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none"><rect x="8" y="8" width="32" height="32" rx="8" stroke="currentColor" stroke-width="3"/><path class="visto" d="M16 25l6 6 11-13" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div>checkselt.com<br><small id="plano" hidden>Se não abrir, <a id="direto" href="">tente de novo</a>.</small></div></div></div>
   <div id="moldura"><iframe id="app" title="CHECK-SELT"
     allow="geolocation *; accelerometer *; gyroscope *; magnetometer *; camera *; microphone *; clipboard-read *; clipboard-write *; fullscreen *; web-share *"
     allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div id="novaVersao" role="status" hidden><span>Há uma versão nova do CHECK-SELT.</span><button type="button" id="atualizarAgora">Atualizar</button><button type="button" id="atualizarDepois" aria-label="Agora não">Depois</button></div>
   <script>
     (function () {
       var cfg = window.CHECKSELT_SITE_CONFIG || {};
@@ -176,6 +184,24 @@
       var inicial = consultaValida(location.search) ? semMarca(location.search) : '';
       if (inicial !== location.search) { try { history.replaceState(null, '', caminho + inicial); } catch (e) {} }
       abrir(inicial);
+    }());
+  </script>
+  <script>
+    /* Versão nova do site (17/12/2026): o service worker novo assume sozinho, mas a página aberta continua a antiga.
+       Avisa e deixa a pessoa escolher a hora de recarregar (recarregar sozinho perderia o que ela está preenchendo no app).
+       Com o app aberto por dias, confere se há versão nova ao voltar para a tela (no máximo uma vez por hora). */
+    (function () {
+      if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+      var sw = navigator.serviceWorker, tinha = !!sw.controller, faixa = document.getElementById('novaVersao'), ultima = Date.now();
+      if (!faixa || !sw.addEventListener) return;
+      sw.addEventListener('controllerchange', function () { if (tinha) faixa.hidden = false; tinha = true; });
+      document.getElementById('atualizarAgora').onclick = function () { location.reload(); };
+      document.getElementById('atualizarDepois').onclick = function () { faixa.hidden = true; };
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden || Date.now() - ultima < 3600000) return;
+        ultima = Date.now();
+        sw.getRegistration().then(function (r) { if (r) return r.update(); }).catch(function () {});
+      });
     }());
   </script>
 </body>

@@ -15,6 +15,25 @@
     <h1>Sem conexão</h1>
     <p>O CHECK-SELT precisa de internet para abrir. Confira o sinal e tente de novo.</p>
     <button type="button" onclick="location.reload()">Tentar de novo</button>
+    <p><small>A página abre sozinha quando o sinal voltar.</small></p>
   </div>
+  <script>
+    /* Volta sozinha: quando o aparelho avisa que a rede voltou, e conferindo o site a cada 15 s (rede que desvia para
+       página de bloqueio responde de outro endereço ou sem o conteúdo do site: não conta). */
+    (function () {
+      var indo = false;
+      function abrir() { if (!indo) { indo = true; location.reload(); } }
+      function conferir() {
+        if (indo || document.hidden) return;
+        fetch('/app-config.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+          if (!r.ok || new URL(r.url).origin !== location.origin) return;
+          return r.text().then(function (t) { if (t.indexOf('CHECKSELT_SITE_CONFIG') >= 0) abrir(); });
+        }).catch(function () {});
+      }
+      window.addEventListener('online', conferir);
+      document.addEventListener('visibilitychange', conferir);
+      setInterval(conferir, 15000);
+    }());
+  </script>
 </body>
 </html>
