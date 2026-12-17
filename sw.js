@@ -4,7 +4,7 @@
    abre pela cópia e o app carrega direto do Google, como o ícone antigo sempre fez. Sempre rede primeiro; a cópia só
    entra se a rede falhar ou devolver página de outro endereço (a página de bloqueio do filtro). O /app-teste/ não é
    guardado. */
-importScripts('/app-config.js?v=1.0.34');
+importScripts('/app-config.js?v=1.0.35');
 var VERSAO = (self.CHECKSELT_SITE_CONFIG && self.CHECKSELT_SITE_CONFIG.version) || '0';
 var CACHE = 'checkselt-site-' + VERSAO;
 var BASE = ['/', '/index.html', '/app/', '/app-config.js?v=' + VERSAO, '/manifest.json', '/offline.html', '/favicon.svg'+'?v=20261006',
@@ -65,11 +65,20 @@ function lerCfgPush() {
 self.addEventListener('push', function (e) {
   e.waitUntil(lerCfgPush().then(function (cfg) {
     if (!cfg || !cfg.id || !cfg.base) return {};
-    return fetch(cfg.base + '?push=' + encodeURIComponent(cfg.id), { credentials: 'omit' })
+    return fetch(cfg.base + '?push=' + encodeURIComponent(cfg.id) + '&sw=2', { credentials: 'omit' })
       .then(function (r) { return r.ok ? r.json() : {}; })
-      .then(function (j) { j = j || {}; j.caminho = cfg.caminho; return j; })
+      .then(function (j) { j = j || {}; j.caminho = cfg.caminho; j.pushId = cfg.id; j.pushBase = cfg.base; return j; })
       .catch(function () { return { caminho: cfg.caminho }; });
   }).then(function (j) {
+    /* O aviso foi resolvido em outro aparelho do mesmo login: fecha o que está na tela (e não mostra outro). O Chrome exige
+       uma notificação visível a cada push; por isso troca por uma muda do mesmo tag e a fecha logo em seguida. */
+    if (j && j.fechar === true) {
+      return self.registration.getNotifications({ tag: 'checkselt-aviso' }).then(function (l) {
+        l.forEach(function (n) { n.close(); });
+        return self.registration.showNotification('CHECK-SELT', { tag: 'checkselt-aviso', silent: true, icon: '/icon-192.png', badge: '/icon-192.png' });
+      }).then(function () { return self.registration.getNotifications({ tag: 'checkselt-aviso' }); })
+        .then(function (l) { l.forEach(function (n) { n.close(); }); });
+    }
     /* Outro aparelho do mesmo login já mostrou este aviso: não repete (ex.: visto no celular, não volta no computador). */
     if (j && j.visto === true) return;
     var caminho = (j && /^\/app(-teste)?\/$/.test(j.caminho)) ? j.caminho : '/app/';
@@ -77,12 +86,23 @@ self.addEventListener('push', function (e) {
     var titulo = (j && typeof j.titulo === 'string' && j.titulo) ? j.titulo.slice(0, 80) : 'CHECK-SELT';
     var texto = (j && typeof j.texto === 'string' && j.texto) ? j.texto.slice(0, 200) : 'Você tem um aviso novo.';
     return self.registration.showNotification(titulo, {
-      body: texto, icon: '/icon-192.png', badge: '/icon-192.png', tag: 'checkselt-aviso', data: { url: caminho + consulta }
+      body: texto, icon: '/icon-192.png', badge: '/icon-192.png', tag: 'checkselt-aviso', data: { url: caminho + consulta, id: j.pushId || '', base: j.pushBase || '' }
     });
   }));
 });
+/* Tocou ou dispensou: avisa o app (uma vez por aviso) para fechar o mesmo aviso nos outros aparelhos do mesmo login.
+   O close() feito pelo próprio service worker não dispara notificationclose, então não há laço. */
+function avisarVisto(n) {
+  var d = n && n.data;
+  if (!d || !d.id || !d.base) return Promise.resolve();
+  return fetch(d.base + '?push=' + encodeURIComponent(d.id) + '&visto=1', { credentials: 'omit' }).then(function () {}, function () {});
+}
+self.addEventListener('notificationclose', function (e) {
+  if (e.notification.tag === 'checkselt-aviso') e.waitUntil(avisarVisto(e.notification));
+});
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
+  e.waitUntil(avisarVisto(e.notification));
   var url = (e.notification.data && e.notification.data.url) || '/app/';
   var alvo = new URL(url, self.location.origin).pathname;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (lista) {
