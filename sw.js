@@ -4,11 +4,13 @@
    abre pela cópia e o app carrega direto do Google, como o ícone antigo sempre fez. Sempre rede primeiro; a cópia só
    entra se a rede falhar ou devolver página de outro endereço (a página de bloqueio do filtro). O /app-teste/ não é
    guardado. */
-importScripts('/app-config.js?v=1.0.36');
+importScripts('/app-config.js?v=1.0.37');
 var VERSAO = (self.CHECKSELT_SITE_CONFIG && self.CHECKSELT_SITE_CONFIG.version) || '0';
 var CACHE = 'checkselt-site-' + VERSAO;
-var BASE = ['/', '/index.html', '/app/', '/app-config.js?v=' + VERSAO, '/manifest.json', '/offline.html', '/favicon.svg'+'?v=20261006',
-  '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/apple-touch-icon.png'];
+/* Os ícones têm de ser guardados com o MESMO ?v= que as páginas e o manifesto pedem; sem ele, a cópia nunca era encontrada. */
+var ICONES = '?v=20261006';
+var BASE = ['/', '/index.html', '/app/', '/app-config.js?v=' + VERSAO, '/manifest.json', '/offline.html', '/favicon.svg' + ICONES,
+  '/icon-192.png' + ICONES, '/icon-512.png' + ICONES, '/icon-maskable-192.png' + ICONES, '/icon-maskable-512.png' + ICONES, '/apple-touch-icon.png' + ICONES];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
@@ -75,18 +77,27 @@ self.addEventListener('push', function (e) {
     if (j && j.fechar === true) {
       return self.registration.getNotifications({ tag: 'checkselt-aviso' }).then(function (l) {
         l.forEach(function (n) { n.close(); });
-        return self.registration.showNotification('CHECK-SELT', { tag: 'checkselt-aviso', silent: true, icon: '/icon-192.png', badge: '/icon-192.png' });
+        return self.registration.showNotification('CHECK-SELT', { tag: 'checkselt-aviso', silent: true, icon: '/icon-192.png' + ICONES, badge: '/icon-192.png' + ICONES });
       }).then(function () { return self.registration.getNotifications({ tag: 'checkselt-aviso' }); })
         .then(function (l) { l.forEach(function (n) { n.close(); }); });
     }
     /* Outro aparelho do mesmo login já mostrou este aviso: não repete (ex.: visto no celular, não volta no computador). */
-    if (j && j.visto === true) return;
+    if (j && j.visto === true) {
+      /* O Chrome exige algo visível a cada push; sem nada, ele mesmo mostra "este site foi atualizado em segundo plano". Se já há
+         um aviso na tela, basta (e ele fica). Se não há, mostra uma muda, com outro tag, e a fecha em seguida. */
+      return self.registration.getNotifications().then(function (l) {
+        if (l.length) return;
+        return self.registration.showNotification('CHECK-SELT', { tag: 'checkselt-mudo', silent: true, icon: '/icon-192.png' + ICONES, badge: '/icon-192.png' + ICONES })
+          .then(function () { return self.registration.getNotifications({ tag: 'checkselt-mudo' }); })
+          .then(function (m) { m.forEach(function (n) { n.close(); }); });
+      });
+    }
     var caminho = (j && /^\/app(-teste)?\/$/.test(j.caminho)) ? j.caminho : '/app/';
     var consulta = (j && typeof j.consulta === 'string' && /^(\?[^#]{0,3000})?$/.test(j.consulta)) ? j.consulta : '';
     var titulo = (j && typeof j.titulo === 'string' && j.titulo) ? j.titulo.slice(0, 80) : 'CHECK-SELT';
     var texto = (j && typeof j.texto === 'string' && j.texto) ? j.texto.slice(0, 200) : 'Você tem um aviso novo.';
     return self.registration.showNotification(titulo, {
-      body: texto, icon: '/icon-192.png', badge: '/icon-192.png', tag: 'checkselt-aviso', data: { url: caminho + consulta, id: j.pushId || '', base: j.pushBase || '' }
+      body: texto, icon: '/icon-192.png' + ICONES, badge: '/icon-192.png' + ICONES, tag: 'checkselt-aviso', data: { url: caminho + consulta, id: j.pushId || '', base: j.pushBase || '' }
     });
   }));
 });

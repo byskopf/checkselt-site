@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <style>html.abrindo-app{visibility:hidden}</style>
-  <script src="/app-config.js?v=1.0.36"></script>
+  <script src="/app-config.js?v=1.0.37"></script>
   <script>
     /* Aberto pelo ícone instalado: vai direto para o app. */
     (function () {
@@ -57,16 +57,8 @@
       background:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px),radial-gradient(circle at 50% 0,#164566 0,var(--navy-900) 38%,var(--navy-950) 100%);background-size:34px 34px,34px 34px,auto}
     a{color:inherit}
     .wrap{width:min(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px),1040px);margin:0 auto}
-    header{position:relative;display:flex;align-items:center;justify-content:space-between;padding:max(22px,env(safe-area-inset-top,0px)) 0 22px}
-    .menu-btn{display:none;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.06);color:var(--text);font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
-    .menu-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
     .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em;text-decoration:none}
-    .logo svg{width:30px;height:38px}
-    .logo svg rect,.logo svg path{fill:none;stroke:var(--text);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-    .logo svg .check{stroke:var(--green)}
     .logo b{color:var(--green)}
-    header nav a{font-size:.9rem;font-weight:600;color:var(--muted);text-decoration:none;margin-left:18px}
-    header nav a:hover{color:var(--text)}
     .hero{padding:56px 0 40px;text-align:center}
     .badge{display:inline-block;padding:6px 12px;border:1px solid rgba(92,224,168,.35);border-radius:999px;color:var(--green);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
     h1{margin:18px 0 10px;font-size:clamp(2.4rem,7vw,4.2rem);line-height:1.05;letter-spacing:-.02em}
@@ -89,34 +81,9 @@
     .btn-secondary{border:1px solid var(--border);background:rgba(255,255,255,.06);color:var(--text)}
     .btn-secondary:hover{background:rgba(255,255,255,.1)}
     .hint{max-width:440px;margin:14px auto 0;color:var(--muted);font-size:.86rem;line-height:1.5}
-    section{padding:34px 0}
-    h2{font-size:1.4rem;margin:0 0 18px}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-    .card{padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
-    .card h3{margin:0 0 6px;font-size:1rem}
-    .card p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
-    .entrada .card{display:flex;flex-direction:column}
-    .entrada .card p{flex:1}
-    .entrada .card .btn-link{align-self:flex-start;margin-top:14px}
-    .sobre .card a{color:var(--green);text-decoration:none}
-    .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:passo}
-    .steps .card h3::before{counter-increment:passo;content:counter(passo);display:inline-grid;place-items:center;width:26px;height:26px;margin-right:8px;border-radius:50%;background:rgba(92,224,168,.16);color:var(--green);font-size:.85rem}
-    .faq{display:grid;gap:10px}
-    .faq details{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:0 18px}
-    .faq summary{cursor:pointer;padding:16px 0;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
-    .faq summary::-webkit-details-marker{display:none}
-    .faq summary::after{content:"+";content:"+" / "";color:var(--green);font-weight:800}
-    .faq details[open] summary::after{content:"–";content:"–" / ""}
-    .faq p{margin:0 0 16px;color:var(--muted);font-size:.92rem;line-height:1.6}
     footer{padding:30px 0 40px;border-top:1px solid var(--border);margin-top:20px;color:var(--muted);font-size:.86rem;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
     footer a{color:var(--green);text-decoration:none}
-    @media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}}
-    @media(max-width:640px){.menu-btn{display:inline-flex}
-      header nav{display:none;position:absolute;top:calc(100% - 10px);right:0;left:0;z-index:10;flex-direction:column;padding:8px;border:1px solid var(--border);border-radius:16px;background:#0d2b44;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-      header nav.aberto{display:flex}
-      header nav a{margin:0;padding:14px 12px;border-radius:10px;font-size:1rem;color:var(--text)}
-      header nav a:hover,header nav a:focus-visible{background:rgba(255,255,255,.06)}}
-    @media(max-width:520px){.grid{grid-template-columns:1fr}.btn{width:100%;justify-content:center}.hero{padding-top:32px}}
+    @media(max-width:520px){.btn{width:100%;justify-content:center}.hero{padding-top:32px}}
     /* Cabeçalho no estilo do app: faixa azul-marinho, barra verde antes do título, desenho de torres e subestação ao fundo, à direita. */
     .topo{display:block;position:relative;overflow:hidden;padding:max(20px,env(safe-area-inset-top,0px)) 0 20px;background:linear-gradient(135deg,#0b2239 0,#123754 100%);border-bottom:3px solid var(--green);border-radius:0 0 18px 18px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
     .topo-arte{position:absolute;top:0;right:0;bottom:0;width:auto;height:100%;max-width:min(320px,70%);pointer-events:none;fill:none;stroke:#8aa4bd;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70%);mask-image:linear-gradient(90deg,transparent 0,#000 70%)}
