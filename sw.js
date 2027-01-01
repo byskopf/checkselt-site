@@ -4,7 +4,7 @@
    abre pela cópia e o app carrega direto do Google, como o ícone antigo sempre fez. Sempre rede primeiro; a cópia só
    entra se a rede falhar ou devolver página de outro endereço (a página de bloqueio do filtro). O /app-teste/ não é
    guardado. */
-importScripts('/app-config.js?v=1.0.37');
+importScripts('/app-config.js?v=1.0.38');
 var VERSAO = (self.CHECKSELT_SITE_CONFIG && self.CHECKSELT_SITE_CONFIG.version) || '0';
 var CACHE = 'checkselt-site-' + VERSAO;
 /* Os ícones têm de ser guardados com o MESMO ?v= que as páginas e o manifesto pedem; sem ele, a cópia nunca era encontrada. */
